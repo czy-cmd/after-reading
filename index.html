@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“虚拟”读后闯关</title>
+<style>
+:root{
+  --bg:#F3F7F6; --panel:#FFFFFF;
+  --ink:#1D2B29; --ink-2:#5E706D; --ink-3:#8CA09D; --line:#E3ECEA;
+  --brand:#1F4E46; --brand-2:#2E9E8B; --brand-soft:#E2F1EE;
+  --danger:#D96459; --danger-soft:#FBE9E7;
+  --warn:#E8B547;
+  --shadow:0 1px 3px rgba(31,78,70,.08),0 6px 18px rgba(31,78,70,.06);
+  --radius:16px; --radius-s:10px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;font-size:14px;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.wrap{width:100%;max-width:520px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px 26px}
+h1{font-size:22px;color:var(--ink);margin:0 0 4px;font-weight:700;letter-spacing:.5px}
+.sub{font-size:12px;color:var(--ink-3);margin:0 0 20px}
+.progress{font-size:12px;color:var(--ink-3);margin:0 0 12px}
+.q{font-size:16px;color:var(--ink);font-weight:600;margin:0 0 18px;line-height:1.5}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:block;width:100%;text-align:left;background:#FBFDFC;border:1px solid var(--line);border-radius:var(--radius-s);padding:12px 14px;font-size:14px;color:var(--ink);cursor:pointer;transition:transform .15s cubic-bezier(.22,1,.36,1),border-color .15s,background .15s,color .15s}
+.opt:hover{background:var(--brand-soft);border-color:var(--brand-2);transform:translateX(2px)}
+.opt.right{background:var(--brand-2);border-color:var(--brand-2);color:#fff;font-weight:600}
+.opt.wrong{background:var(--danger);border-color:var(--danger);color:#fff}
+.opt.lock{pointer-events:none;opacity:.55}
+.result .big{font-size:30px;font-weight:800;color:var(--brand);margin:6px 0 2px}
+.result .note{font-size:12px;color:var(--ink-3);margin:0 0 20px}
+.btn{display:inline-block;border:0;border-radius:var(--radius-s);padding:11px 22px;font-size:14px;font-weight:600;cursor:pointer;background:var(--brand);color:#fff;transition:filter .15s}
+.btn:hover{filter:brightness(.92)}
+.btn.ghost{background:var(--brand-soft);color:var(--brand)}
+.sticker{display:inline-block;margin:16px 0 6px;padding:16px 20px;background:linear-gradient(135deg,#F9D976,#F39C12);color:#5a3e00;border:3px solid #fff;border-radius:18px;box-shadow:0 6px 20px rgba(243,156,18,.35),0 0 0 1px var(--line);transform:rotate(-3deg);text-align:center}
+.sticker .l1{font-size:11px;letter-spacing:2px;opacity:.85}
+.sticker .l2{font-size:22px;font-weight:800;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card" id="stage"></div>
+</div>
+<script>
+const Q=[
+  {q:"本书共几张作品？",opts:["8","9","10","12"],a:2},
+  {q:"本书共几幅含有人类（含影子）？",opts:["2","3","4","5"],a:2},
+  {q:"本书放的那张画容易让作者被打死？",opts:["背影照","周逸驰吉他照，乔梓睿雷霆照片","影子照","小花照"],a:1},
+  {q:"本书共几幅为手绘？",opts:["4","5","6","7"],a:2},
+  {q:"作者牛不牛逼？（本体影响整体评分）",opts:["牛逼","不牛逼"],a:0}
+];
+let i=0,score=0,nb=false;
+const stage=document.getElementById("stage");
+function render(){
+  if(i>=Q.length)return result();
+  const it=Q[i];
+  stage.innerHTML=`<p class="sub">“虚拟”读后闯关</p>
+    <p class="progress">第 ${i+1} / ${Q.length} 题</p>
+    <p class="q">${it.q}</p>
+    <div class="opts">${it.opts.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join("")}</div>`;
+  stage.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>pick(b)));
+}
+function pick(b){
+  const j=+b.dataset.j,it=Q[i];
+  stage.querySelectorAll(".opt").forEach((x,k)=>{
+    x.classList.add("lock");
+    if(k===it.a)x.classList.add("right");
+    else if(k===j&&j!==it.a)x.classList.add("wrong");
+  });
+  if(j===it.a)score++;
+  if(i===4)nb=(j===0);
+  setTimeout(()=>{i++;render();},1100);
+}
+function result(){
+  let html=`<p class="sub">“虚拟”读后闯关</p><div class="result">
+    <p class="big">实际分数：${score} / ${Q.length}</p>
+    <p class="note">答对 ${score} 题</p>`;
+  if(nb)html+=`<div class="sticker"><div class="l1">牛逼指数</div><div class="l2">${score} + 1.1e+30</div></div>`;
+  html+=`<p><button class="btn" id="again">再来一局</button></p></div>`;
+  stage.innerHTML=html;
+  document.getElementById("again").addEventListener("click",()=>{i=0;score=0;nb=false;render();});
+}
+render();
+</script>
+</body>
+</html>
